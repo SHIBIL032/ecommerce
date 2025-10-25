@@ -1,0 +1,22 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block content %}
+<div class="header">
+    <h1>Dashboard</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Total Users</h3>
+        <p style="font-size: 36px; color: #3498db; font-weight: bold;">{{ total_users }}</p>
+    </div>
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Total Categories</h3>
+        <p style="font-size: 36px; color: #2ecc71; font-weight: bold;">{{ total_categories }}</p>
+    </div>
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Total Products</h3>
+        <p style="font-size: 36px; color: #e74c3c; font-weight: bold;">{{ total_products }}</p>
+    </div>
+</div>
+{% endblock %}

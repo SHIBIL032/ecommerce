@@ -23,10 +23,12 @@ from userauth.views import home_view
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('userauth.urls')),
+    path('', include('adminpanel.urls')),
     path('accounts/', include('allauth.urls')),
     path('', home_view, name='home'),
     
-] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+] 
 
 if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
