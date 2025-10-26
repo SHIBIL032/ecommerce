@@ -1,0 +1,105 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block content %}
+<div class="header">
+    <h1>Order Details - {{ order.order_number }}</h1>
+    <a href="{% url 'order_list' %}" class="btn btn-danger">Back to Orders</a>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <!-- Order Info -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Order Information</h3>
+        <table style="box-shadow: none; margin-top: 20px;">
+            <tr><td><strong>Order Number:</strong></td><td>{{ order.order_number }}</td></tr>
+            <tr><td><strong>Customer:</strong></td><td>{{ order.user.username }}</td></tr>
+            <tr><td><strong>Email:</strong></td><td>{{ order.user.email }}</td></tr>
+            <tr><td><strong>Order Date:</strong></td><td>{{ order.created_at|date:"M d, Y h:i A" }}</td></tr>
+            <tr><td><strong>Payment Status:</strong></td><td>{{ order.get_payment_status_display }}</td></tr>
+        </table>
+    </div>
+
+    <!-- Shipping Info -->
+    <div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+        <h3>Shipping Information</h3>
+        <table style="box-shadow: none; margin-top: 20px;">
+            <tr><td><strong>Address:</strong></td><td>{{ order.shipping_address }}</td></tr>
+            <tr><td><strong>City:</strong></td><td>{{ order.shipping_city }}</td></tr>
+            <tr><td><strong>State:</strong></td><td>{{ order.shipping_state }}</td></tr>
+            <tr><td><strong>Zipcode:</strong></td><td>{{ order.shipping_zipcode }}</td></tr>
+            <tr><td><strong>Phone:</strong></td><td>{{ order.shipping_phone }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Update Order Status -->
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-top: 20px;">
+    <h3>Update Order Status</h3>
+    <form method="post" style="margin-top: 20px;">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr 150px; gap: 15px;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Order Status</label>
+                <select name="status">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Tracking Number</label>
+                <input type="text" name="tracking_number" value="{{ order.tracking_number|default:'' }}">
+            </div>
+            <div style="display: flex; align-items: flex-end;">
+                <button type="submit" class="btn btn-success" style="width: 100%;">Update</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Order Items -->
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-top: 20px;">
+    <h3>Order Items</h3>
+    <table style="margin-top: 20px;">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order.items.all %}
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>${{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ item.subtotal }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 20px;">No items in this order</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Order Summary -->
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-top: 20px;">
+    <h3>Order Summary</h3>
+    <table style="box-shadow: none; margin-top: 20px; max-width: 500px;">
+        <tr><td><strong>Subtotal:</strong></td><td style="text-align: right;">${{ order.subtotal }}</td></tr>
+        <tr><td><strong>Discount:</strong></td><td style="text-align: right; color: #e74c3c;">-${{ order.discount_amount }}</td></tr>
+        <tr><td><strong>Shipping:</strong></td><td style="text-align: right;">${{ order.shipping_charge }}</td></tr>
+        {% if order.coupon %}
+        <tr><td><strong>Coupon Applied:</strong></td><td style="text-align: right;">{{ order.coupon.code }}</td></tr>
+        {% endif %}
+        <tr style="background: #f0f0f0; font-size: 18px;">
+            <td><strong>Total:</strong></td>
+            <td style="text-align: right;"><strong>${{ order.total_amount }}</strong></td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

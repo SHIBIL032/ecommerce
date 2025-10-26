@@ -1,0 +1,92 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block content %}
+<div class="header">
+    <h1>{% if coupon %}Edit Coupon{% else %}Add Coupon{% endif %}</h1>
+    <a href="{% url 'coupon_list' %}" class="btn btn-danger">Back</a>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Coupon Code *</label>
+            <input type="text" name="code" value="{% if coupon %}{{ coupon.code }}{% endif %}" required style="text-transform: uppercase;">
+            <small style="color: #666;">Code will be automatically converted to uppercase</small>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label>Discount Type *</label>
+                <select name="discount_type" id="discountType" required onchange="updateDiscountLabel()">
+                    <option value="percentage" {% if coupon and coupon.discount_type == 'percentage' %}selected{% endif %}>Percentage (%)</option>
+                    <option value="fixed" {% if coupon and coupon.discount_type == 'fixed' %}selected{% endif %}>Fixed Amount ($)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label id="discountLabel">Discount Value * (%)</label>
+                <input type="number" step="0.01" name="discount_value" value="{% if coupon %}{{ coupon.discount_value }}{% endif %}" required>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label>Minimum Purchase Amount ($)</label>
+                <input type="number" step="0.01" name="min_purchase_amount" value="{% if coupon %}{{ coupon.min_purchase_amount }}{% else %}0{% endif %}">
+            </div>
+
+            <div class="form-group">
+                <label>Maximum Discount Amount ($)</label>
+                <input type="number" step="0.01" name="max_discount_amount" value="{% if coupon %}{{ coupon.max_discount_amount }}{% endif %}">
+                <small style="color: #666;">Leave empty for no limit (only for percentage discounts)</small>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Usage Limit *</label>
+            <input type="number" name="usage_limit" value="{% if coupon %}{{ coupon.usage_limit }}{% else %}1{% endif %}" required>
+            <small style="color: #666;">Number of times this coupon can be used</small>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label>Valid From *</label>
+                <input type="datetime-local" name="valid_from" value="{% if coupon %}{{ coupon.valid_from|date:'Y-m-d\TH:i' }}{% endif %}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Valid To *</label>
+                <input type="datetime-local" name="valid_to" value="{% if coupon %}{{ coupon.valid_to|date:'Y-m-d\TH:i' }}{% endif %}" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="display: flex; align-items: center; cursor: pointer;">
+                <input type="checkbox" name="is_active" {% if not coupon or coupon.is_active %}checked{% endif %} style="width: auto; margin-right: 10px;">
+                Active
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-success">{% if coupon %}Update{% else %}Create{% endif %} Coupon</button>
+    </form>
+</div>
+
+<script>
+function updateDiscountLabel() {
+    const discountType = document.getElementById('discountType').value;
+    const label = document.getElementById('discountLabel');
+    if (discountType === 'percentage') {
+        label.textContent = 'Discount Value * (%)';
+    } else {
+        label.textContent = 'Discount Value * ($)';
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateDiscountLabel();
+});
+</script>
+{% endblock %}

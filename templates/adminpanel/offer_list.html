@@ -1,0 +1,154 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block content %}
+<div class="header">
+    <h1>Offer Management</h1>
+    <a href="{% url 'offer_add' %}" class="btn btn-success">Add Offer</a>
+</div>
+
+<div class="search-bar">
+    <form method="get" style="display: flex; gap: 10px; width: 100%;">
+        <input type="text" name="search" placeholder="Search offers..." value="{{ search_query }}">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query %}
+        <a href="{% url 'offer_list' %}" class="btn btn-danger">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Title</th>
+            <th>Type</th>
+            <th>Discount</th>
+            <th>Target</th>
+            <th>Valid From</th>
+            <th>Valid To</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for offer in page_obj %}
+        <tr>
+            <td><strong>{{ offer.title }}</strong></td>
+            <td>{{ offer.get_offer_type_display }}</td>
+            <td>{{ offer.discount_percentage }}%</td>
+            <td>
+                {% if offer.offer_type == 'product' and offer.product %}
+                    {{ offer.product.name }}
+                {% elif offer.offer_type == 'category' and offer.category %}
+                    {{ offer.category.name }}
+                {% elif offer.offer_type == 'buy_x_get_y' %}
+                    Buy {{ offer.buy_quantity }} Get {{ offer.get_quantity }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td>{{ offer.valid_from|date:"M d, Y" }}</td>
+            <td>{{ offer.valid_to|date:"M d, Y" }}</td>
+            <td>
+                <span style="padding: 5px 10px; border-radius: 5px; background: {% if offer.is_active %}#d4edda{% else %}#f8d7da{% endif %};">
+                    {% if offer.is_active %}Active{% else %}Inactive{% endif %}
+                </span>
+            </td>
+            <td>
+                <button onclick="toggleOffer({{ offer.id }})" class="btn {% if offer.is_active %}btn-danger{% else %}btn-success{% endif %}" style="padding: 8px 12px; font-size: 12px;">
+                    {% if offer.is_active %}Deactivate{% else %}Activate{% endif %}
+                </button>
+                <a href="{% url 'offer_edit' offer.id %}" class="btn btn-primary" style="padding: 8px 12px; font-size: 12px;">Edit</a>
+                <button onclick="confirmDelete({{ offer.id }}, '{{ offer.title }}')" class="btn btn-danger" style="padding: 8px 12px; font-size: 12px;">Delete</button>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8" style="text-align: center; padding: 30px;">No offers found</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+    {% endif %}
+    
+    <span style="padding: 8px 15px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}">Last</a>
+    {% endif %}
+</div>
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirm Delete</h3>
+        <p id="modalMessage"></p>
+        <div class="modal-buttons">
+            <button class="btn btn-danger" onclick="closeModal()">Cancel</button>
+            <form id="deleteForm" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Confirm</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="toggleModal" class="modal">
+    <div class="modal-content">
+        <h3>Confirm Action</h3>
+        <p id="toggleMessage"></p>
+        <div class="modal-buttons">
+            <button class="btn btn-danger" onclick="closeToggleModal()">Cancel</button>
+            <form id="toggleForm" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Confirm</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(offerId, offerTitle) {
+    const modal = document.getElementById('deleteModal');
+    const message = document.getElementById('modalMessage');
+    const form = document.getElementById('deleteForm');
+    
+    message.textContent = `Are you sure you want to delete offer "${offerTitle}"?`;
+    form.action = `/admin-offers/delete/${offerId}/`;
+    modal.style.display = 'block';
+}
+
+function toggleOffer(offerId) {
+    const modal = document.getElementById('toggleModal');
+    const message = document.getElementById('toggleMessage');
+    const form = document.getElementById('toggleForm');
+    
+    message.textContent = 'Are you sure you want to change the offer status?';
+    form.action = `/admin-offers/toggle/${offerId}/`;
+    modal.style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('deleteModal').style.display = 'none';
+}
+
+function closeToggleModal() {
+    document.getElementById('toggleModal').style.display = 'none';
+}
+
+window.onclick = function(event) {
+    const deleteModal = document.getElementById('deleteModal');
+    const toggleModal = document.getElementById('toggleModal');
+    if (event.target == deleteModal) {
+        closeModal();
+    }
+    if (event.target == toggleModal) {
+        closeToggleModal();
+    }
+}
+</script>
+{% endblock %}

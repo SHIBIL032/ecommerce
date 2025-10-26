@@ -1,6 +1,50 @@
 {% extends 'adminpanel/base.html' %}
 
 {% block content %}
+<style>
+    .color-checkbox {
+        display: inline-block;
+        margin: 5px;
+    }
+    .color-checkbox input[type="checkbox"] {
+        display: none;
+    }
+    .color-checkbox label {
+        display: inline-block;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: 0.3s;
+    }
+    .color-checkbox input[type="checkbox"]:checked + label {
+        border-color: #000;
+        box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000;
+    }
+    .size-checkbox {
+        display: inline-block;
+        margin: 5px;
+    }
+    .size-checkbox input[type="checkbox"] {
+        display: none;
+    }
+    .size-checkbox label {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 2px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.3s;
+        background: white;
+    }
+    .size-checkbox input[type="checkbox"]:checked + label {
+        background: #3498db;
+        color: white;
+        border-color: #3498db;
+    }
+</style>
+
 <div class="header">
     <h1>{% if product %}Edit Product{% else %}Add Product{% endif %}</h1>
     <a href="{% url 'product_list' %}" class="btn btn-danger">Back</a>
@@ -20,9 +64,16 @@
             <textarea name="description" required>{% if product %}{{ product.description }}{% endif %}</textarea>
         </div>
         
-        <div class="form-group">
-            <label>Price *</label>
-            <input type="number" step="0.01" name="price" value="{% if product %}{{ product.price }}{% endif %}" required>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label>Price *</label>
+                <input type="number" step="0.01" name="price" value="{% if product %}{{ product.price }}{% endif %}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Stock Quantity *</label>
+                <input type="number" name="stock" value="{% if product %}{{ product.stock }}{% else %}0{% endif %}" required min="0">
+            </div>
         </div>
         
         <div class="form-group">
@@ -35,6 +86,39 @@
                 </option>
                 {% endfor %}
             </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Available Sizes</label>
+            <div style="margin-top: 10px;">
+                {% for size in sizes %}
+                <div class="size-checkbox">
+                    <input type="checkbox" name="sizes" value="{{ size.id }}" id="size_{{ size.id }}"
+                           {% if product and size in product.sizes.all %}checked{% endif %}>
+                    <label for="size_{{ size.id }}">{{ size.name }}</label>
+                </div>
+                {% endfor %}
+            </div>
+            <small style="color: #666; display: block; margin-top: 5px;">
+                Select all applicable sizes for this product
+            </small>
+        </div>
+        
+        <div class="form-group">
+            <label>Available Colors</label>
+            <div style="margin-top: 10px;">
+                {% for color in colors %}
+                <div class="color-checkbox">
+                    <input type="checkbox" name="colors" value="{{ color.id }}" id="color_{{ color.id }}"
+                           {% if product and color in product.colors.all %}checked{% endif %}>
+                    <label for="color_{{ color.id }}" style="background-color: {{ color.hex_code }};" 
+                           title="{{ color.name }}"></label>
+                </div>
+                {% endfor %}
+            </div>
+            <small style="color: #666; display: block; margin-top: 5px;">
+                Click on colors to select available options
+            </small>
         </div>
         
         <div class="form-group">
@@ -58,6 +142,27 @@
             <small style="color: #666; display: block; margin-top: 5px;">
                 Uploading new images will replace all current images
             </small>
+        </div>
+        
+        <div class="form-group">
+            <label>Current Details</label>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px;">
+                <p><strong>Stock:</strong> {{ product.stock }} units</p>
+                <p><strong>Sizes:</strong> 
+                    {% for size in product.sizes.all %}
+                        <span style="background: #3498db; color: white; padding: 3px 8px; border-radius: 3px; margin-right: 5px;">{{ size.name }}</span>
+                    {% empty %}
+                        <span style="color: #999;">No sizes selected</span>
+                    {% endfor %}
+                </p>
+                <p><strong>Colors:</strong>
+                    {% for color in product.colors.all %}
+                        <span style="display: inline-block; width: 25px; height: 25px; background-color: {{ color.hex_code }}; border-radius: 50%; margin-right: 5px; border: 2px solid #ddd;" title="{{ color.name }}"></span>
+                    {% empty %}
+                        <span style="color: #999;">No colors selected</span>
+                    {% endfor %}
+                </p>
+            </div>
         </div>
         {% endif %}
         

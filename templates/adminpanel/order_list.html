@@ -1,0 +1,80 @@
+{% extends 'adminpanel/base.html' %}
+
+{% block content %}
+<div class="header">
+    <h1>Order Management</h1>
+</div>
+
+<div class="search-bar">
+    <form method="get" style="display: flex; gap: 10px; width: 100%;">
+        <input type="text" name="search" placeholder="Search orders..." value="{{ search_query }}">
+        <select name="status" style="padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            <option value="">All Status</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query or status_filter %}
+        <a href="{% url 'order_list' %}" class="btn btn-danger">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in page_obj %}
+        <tr>
+            <td><strong>{{ order.order_number }}</strong></td>
+            <td>{{ order.user.username }}</td>
+            <td>${{ order.total_amount }}</td>
+            <td>
+                <span style="padding: 5px 10px; border-radius: 5px; background: 
+                    {% if order.status == 'delivered' %}#d4edda{% elif order.status == 'cancelled' %}#f8d7da{% else %}#fff3cd{% endif %};">
+                    {{ order.get_status_display }}
+                </span>
+            </td>
+            <td>
+                <span style="padding: 5px 10px; border-radius: 5px; background: 
+                    {% if order.payment_status == 'completed' %}#d4edda{% elif order.payment_status == 'failed' %}#f8d7da{% else %}#fff3cd{% endif %};">
+                    {{ order.get_payment_status_display }}
+                </span>
+            </td>
+            <td>{{ order.created_at|date:"M d, Y" }}</td>
+            <td>
+                <a href="{% url 'order_detail' order.id %}" class="btn btn-primary">View Details</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center; padding: 30px;">No orders found</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if page_obj.has_previous %}
+        <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a>
+    {% endif %}
+    
+    <span style="padding: 8px 15px;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Last</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -23,6 +23,8 @@
             <th>Name</th>
             <th>Category</th>
             <th>Price</th>
+            <th>Stock</th>
+            <th>Available Colors</th>
             <th>Created At</th>
             <th>Actions</th>
         </tr>
@@ -43,6 +45,21 @@
             <td>{{ product.name }}</td>
             <td>{{ product.category.name }}</td>
             <td>${{ product.price }}</td>
+            <td>
+                <span style="{% if product.stock > 0 %}color: green;{% else %}color: red;{% endif %} font-weight: bold;">
+                    {{ product.stock }}
+                </span>
+            </td>
+            <td>
+                <div style="display: flex; gap: 5px;">
+                    {% for color in product.colors.all %}
+                        <div style="width: 25px; height: 25px; background-color: {{ color.hex_code }}; border-radius: 50%; border: 2px solid #ddd;" 
+                             title="{{ color.name }}"></div>
+                    {% empty %}
+                        <span style="color: #999;">-</span>
+                    {% endfor %}
+                </div>
+            </td>
             <td>{{ product.created_at|date:"M d, Y" }}</td>
             <td>
                 <a href="{% url 'product_edit' product.id %}" class="btn btn-primary">Edit</a>
@@ -51,7 +68,7 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="6" style="text-align: center; padding: 30px;">No products found</td>
+            <td colspan="8" style="text-align: center; padding: 30px;">No products found</td>
         </tr>
         {% endfor %}
     </tbody>
